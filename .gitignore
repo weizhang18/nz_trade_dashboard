@@ -7,4 +7,13 @@ data_intermediate/*.rda
 *.pdf
 [Tt]humbs.db
 *[Tt]humbs.db
-
+data/*.rda
+data/*
+/data/
+shiny/data/*.rda
+shiny/rsconnect/*
+shiny/www/*.html
+shiny/www/*.png
+data_raw/snz_country_hs/*.zip
+data_raw/snz_country_hs/*.csv
+data_intermediate/*.rda

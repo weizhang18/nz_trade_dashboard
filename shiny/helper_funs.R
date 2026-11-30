@@ -900,41 +900,79 @@ get_snz_gs_country <- function( Exports_or_imports = 'Exports', selected_country
    }
 }
 
+if( packageVersion("dplyr")<= "1.2.0" ){
+   ######## map heat map -----------------
+   hc_add_series_treemap2 = with(#environment(hc_add_series_treemap),
+      environment(hctreemap),
+      ## Modified `hc_add_series_treemap`
+      ## names colorValue correctly for connection to `hc_colorAxis`
+      function (hc, tm, ...)
+      {
+         assertthat::assert_that( is.highchart(hc),is.list(tm))
+         df <- tm$tm %>% tbl_df() %>% select_("-x0", "-y0", "-w",
+                                              "-h", "-stdErr", "-vColorValue") %>% rename_(value = "vSize",
+                                                                                           colorValue = "vColor") %>% purrr::map_if(is.factor, as.character) %>%
+            data.frame(stringsAsFactors = FALSE) %>% tbl_df()
+         ndepth <- which(names(df) == "value") - 1
+         ds <- map_df(seq(ndepth), function(lvl) {
+            df2 <- df %>% filter_(sprintf("level == %s", lvl)) %>%
+               rename_(name = names(df)[lvl]) %>% mutate_(id = "highcharter::str_to_id(name)")
+            if (lvl > 1) {
+               df2 <- df2 %>% mutate_(parent = names(df)[lvl - 1],
+                                      parent = "highcharter::str_to_id(parent)")
+            }
+            else {
+               df2 <- df2 %>% mutate_(parent = NA)
+            }
+            df2
+         })
+         ds <- list_parse(ds)
+         ds <- map(ds, function(x) {
+            if (is.na(x$parent))
+               x$parent <- NULL
+            x
+         })
+         hc %>% hc_add_series(data = ds, type = "treemap", ...)
+      }
+   )
+}
 
-######## map heat map -----------------
-hc_add_series_treemap2 = with(#environment(hc_add_series_treemap),
-                              environment(hctreemap),
-                              ## Modified `hc_add_series_treemap`
-                              ## names colorValue correctly for connection to `hc_colorAxis`
-                              function (hc, tm, ...)
-                              {
-                                 assertthat::assert_that( is.highchart(hc),is.list(tm))
-                                 df <- tm$tm %>% tbl_df() %>% select_("-x0", "-y0", "-w", 
-                                                                      "-h", "-stdErr", "-vColorValue") %>% rename_(value = "vSize", 
-                                                                                                                   colorValue = "vColor") %>% purrr::map_if(is.factor, as.character) %>% 
-                                    data.frame(stringsAsFactors = FALSE) %>% tbl_df()
-                                 ndepth <- which(names(df) == "value") - 1
-                                 ds <- map_df(seq(ndepth), function(lvl) {
-                                    df2 <- df %>% filter_(sprintf("level == %s", lvl)) %>% 
-                                       rename_(name = names(df)[lvl]) %>% mutate_(id = "highcharter::str_to_id(name)")
-                                    if (lvl > 1) {
-                                       df2 <- df2 %>% mutate_(parent = names(df)[lvl - 1], 
-                                                              parent = "highcharter::str_to_id(parent)")
-                                    }
-                                    else {
-                                       df2 <- df2 %>% mutate_(parent = NA)
-                                    }
-                                    df2
-                                 })
-                                 ds <- list_parse(ds)
-                                 ds <- map(ds, function(x) {
-                                    if (is.na(x$parent)) 
-                                       x$parent <- NULL
-                                    x
-                                 })
-                                 hc %>% hc_add_series(data = ds, type = "treemap", ...)
-                              }
-)
+if( packageVersion("dplyr") >= "1.2.0" ){
+   ######## map heat map ----------------- NEW
+   hc_add_series_treemap2 = with(#environment(hc_add_series_treemap),
+      environment(hctreemap),
+      ## Modified `hc_add_series_treemap`
+      ## names colorValue correctly for connection to `hc_colorAxis`
+      function (hc, tm, ...)
+      {
+         assertthat::assert_that( is.highchart(hc),is.list(tm))
+         df <- tm$tm %>% tibble::as_tibble() %>% dplyr::select(-x0, -y0, -w,
+                                                               -h, -stdErr, -vColorValue) %>% dplyr::rename(value = "vSize",
+                                                                                                            colorValue = "vColor") %>% purrr::map_if(is.factor, as.character) %>%
+            data.frame(stringsAsFactors = FALSE) %>% tibble::as_tibble()
+         ndepth <- which(names(df) == "value") - 1
+         ds <- map_df(seq(ndepth), function(lvl) {
+            df2 <- df %>% dplyr::filter(!!rlang::parse_expr(sprintf("level == %s", lvl))) %>%
+               dplyr::rename(name = names(df)[lvl]) %>% mutate(id = !!rlang::parse_expr("highcharter::str_to_id(name)"))
+            if (lvl > 1) {
+               df2 <- df2 %>% mutate(parent = !!rlang::parse_expr(names(df)[lvl - 1]),
+                                     parent = !!rlang::parse_expr("highcharter::str_to_id(parent)"))
+            }
+            else {
+               df2 <- df2 %>% mutate(parent = NA)
+            }
+            df2
+         })
+         ds <- list_parse(ds)
+         ds <- map(ds, function(x) {
+            if (is.na(x$parent))
+               x$parent <- NULL
+            x
+         })
+         hc %>% hc_add_series(data = ds, type = "treemap", ...)
+      }
+   )
+}
 
 ##### get investment country data ----------------
 sum_selected_country_investment <- function( arg_countries ){

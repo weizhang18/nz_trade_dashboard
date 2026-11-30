@@ -31,20 +31,23 @@ concord_country_member <-
 save( concord_country_member, file = 'shiny/data/concord_country_member.rda' )
 
 ## list of raw files -- need to mannually download from inforshare website
+### -------- no update needed ------------
 file_service_by_country_hist1 <- "data_raw/service_by_country/service_imports_exports_by_country_2007_2012.csv"
 file_service_by_country_hist2 <- "data_raw/service_by_country/service_imports_exports_by_country_2013_2018.csv" 
 file_service_by_country <- "data_raw/service_by_country/service_imports_exports_by_country.csv" ## Q1 2020 updated
 file_total_goods_services <- "data_raw/Total_ex_im_g_s.csv" ## updated mannually using SNZ data Q4 2019
 file_map_goods_services_by_country <- "data_raw/goods-and-services-trade-by-country-year-ended-march-2020-map-csv.csv" # Q1 2020 updated
-file_fdi_odi <- "data_raw/fdi_odi.csv" ## only annual data Year ended Mar 2019
-file_ppl_in <- "data_raw/ppl_in.csv"  ## Q1 2020 updated
-file_ppl_out <- "data_raw/ppl_out.csv" ## Q1 2020 updated
+
+### -------- update needed -------------
+file_fdi_odi <- "data_raw/fdi_odi.csv" ## only annual data Year ended Mar 2025
+file_ppl_in <- "data_raw/ppl_in.csv"  ## Q4 2025 updated
+file_ppl_out <- "data_raw/ppl_out.csv" ## Q4 2025 updated
 #file_stats_nz_trade <- "data_raw/intel_trade_data/international-trade-december-2022-quarter.zip"
 #file_stats_nz_trade <- "data_raw/intel_trade_data/international-trade-march-2023-quarter.csv.zip"
 #file_stats_nz_trade <- "data_raw/intel_trade_data/international-trade-june-2023-quarter.zip"
 #file_stats_nz_trade <- "data_raw/intel_trade_data/international-trade-june-2025-quarter.zip"
-file_stats_nz_trade <- "data_raw/intel_trade_data/international-trade-september-2025-quarter.zip"
-
+#file_stats_nz_trade <- "data_raw/intel_trade_data/international-trade-september-2025-quarter.zip"
+file_stats_nz_trade <- "data_raw/intel_trade_data/international-trade-december-2025-quarter.zip"
 
 ###########################################################################
 ## create list of objects to be reserved when cleaning workspace ----------
