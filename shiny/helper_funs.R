@@ -900,7 +900,7 @@ get_snz_gs_country <- function( Exports_or_imports = 'Exports', selected_country
    }
 }
 
-if( packageVersion("dplyr")<= "1.2.0" ){
+if( packageVersion("dplyr")< "1.2.0" ){
    ######## map heat map -----------------
    hc_add_series_treemap2 = with(#environment(hc_add_series_treemap),
       environment(hctreemap),
