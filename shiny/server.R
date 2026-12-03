@@ -3390,7 +3390,7 @@ server <-
                              renderHighchart({
                                 if(  is.null(rv_pre_define_ex$tmp_global_by_country_raw)  )
                                    return(NULL)
-                                hcmap( data = rv_pre_define_ex$tmp_un_comtrade_importer_map ,
+                                hcmap_pacific( data = rv_pre_define_ex$tmp_un_comtrade_importer_map ,
                                        value = 'Value',
                                        joinBy = c('iso-a2','ISO2'), 
                                        name= paste0( "Import value"),
@@ -3407,7 +3407,8 @@ server <-
                                                  color  = hex_to_rgba("#DF1995", 0.9),
                                                  minSize = 0,
                                                  name= paste0( "Import value"),
-                                                 maxSize = 30,
+                                                 maxSize = 50,
+                                                 marker = marker_imports,
                                                  tooltip = list(table = TRUE,
                                                                 sort = TRUE,
                                                                 headerFormat = '<span style="font-size:13px">{series.name}</span><br/>',
@@ -3415,7 +3416,9 @@ server <-
                                    ) %>%
                                    hc_exporting(enabled = TRUE, formAttributes = list(target = "_blank")) %>%
                                    hc_legend( enabled=FALSE ) %>% 
-                                   hc_mapNavigation(enabled = TRUE) %>%     hc_colorAxis(minColor = "#cceeff", maxColor = "#ff0000") 
+                                   hc_mapNavigation(enabled = TRUE) %>% 
+                                   hc_colorAxis(stops = colorAxis_imports)
+                                   #hc_colorAxis(minColor = "#cceeff", maxColor = "#ff0000") 
                              })
                           
                           ## exporter map
@@ -3423,7 +3426,7 @@ server <-
                              renderHighchart({
                                 if(  is.null(rv_pre_define_ex$tmp_global_by_country_raw)  )
                                    return(NULL)
-                                hcmap( data = rv_pre_define_ex$tmp_un_comtrade_exporter_map ,
+                                hcmap_pacific( data = rv_pre_define_ex$tmp_un_comtrade_exporter_map ,
                                        value = 'Value',
                                        joinBy = c('iso-a2','ISO2'), 
                                        name= paste0( "Export value"),
@@ -3440,7 +3443,8 @@ server <-
                                                  color  = hex_to_rgba("#97D700", 0.9),
                                                  minSize = 0,
                                                  name= paste0( "Export value"),
-                                                 maxSize = 30,
+                                                 maxSize = 50,
+                                                 marker = marker_exports,
                                                  tooltip = list(table = TRUE,
                                                                 sort = TRUE,
                                                                 headerFormat = '<span style="font-size:13px">{series.name}</span><br/>',
@@ -3448,7 +3452,9 @@ server <-
                                    ) %>%
                                    hc_exporting(enabled = TRUE, formAttributes = list(target = "_blank")) %>%
                                    hc_legend( enabled=FALSE ) %>% 
-                                   hc_mapNavigation(enabled = TRUE) %>%     hc_colorAxis(minColor = "#cceeff", maxColor = "#ff0000") 
+                                   hc_mapNavigation(enabled = TRUE) %>% 
+                                   hc_colorAxis(stops = colorAxis_exports)
+                                   #hc_colorAxis(minColor = "#cceeff", maxColor = "#ff0000") 
                              })
                           
                           ## !!!!! try UI insert: map of importer / exporters ----------- 
@@ -4374,7 +4380,7 @@ server <-
                                       if( input$select_comodity_ex_for_market_analysis == "" ) 
                                          return(NULL)
                                       
-                                      hcmap( data = tmp_dtf_market_ex_map() ,
+                                      hcmap_pacific( data = tmp_dtf_market_ex_map() ,
                                              value = 'Value',
                                              joinBy = c('iso-a2','ISO2'), 
                                              name="Exports value",
@@ -4391,7 +4397,8 @@ server <-
                                                        color  = hex_to_rgba("#f1c40f", 0.9),
                                                        minSize = 0,
                                                        name="Exports value",
-                                                       maxSize = 30,
+                                                       maxSize = 50,
+                                                       marker = marker_exports,
                                                        tooltip = list(table = TRUE,
                                                                       sort = TRUE,
                                                                       headerFormat = '<span style="font-size:13px">{series.name}</span><br/>',
@@ -4399,7 +4406,9 @@ server <-
                                          ) %>%
                                          hc_exporting(enabled = TRUE, formAttributes = list(target = "_blank")) %>%
                                          hc_legend( enabled=FALSE ) %>% 
-                                         hc_mapNavigation(enabled = TRUE) %>%     hc_colorAxis(minColor = "#cceeff", maxColor = "#ff0000") 
+                                         hc_mapNavigation(enabled = TRUE) %>% 
+                                         hc_colorAxis(stops = colorAxis_exports)
+                                         #hc_colorAxis(minColor = "#cceeff", maxColor = "#ff0000") 
                                    })
                                 
                                 ## !!!!! try UI insert ----------- 
@@ -5390,7 +5399,7 @@ server <-
                                    renderHighchart({
                                       if(  is.null(rv_self_define_ex$tmp_global_by_country_raw)  )
                                          return(NULL)
-                                      hcmap( data = rv_self_define_ex$tmp_un_comtrade_importer_map ,
+                                      hcmap_pacific( data = rv_self_define_ex$tmp_un_comtrade_importer_map ,
                                              value = 'Value',
                                              joinBy = c('iso-a2','ISO2'), 
                                              name= paste0( "Import value"),
@@ -5407,7 +5416,8 @@ server <-
                                                        color  = hex_to_rgba("#DF1995", 0.9),
                                                        minSize = 0,
                                                        name= paste0( "Import value"),
-                                                       maxSize = 30,
+                                                       maxSize = 50,
+                                                       marker = marker_imports,
                                                        tooltip = list(table = TRUE,
                                                                       sort = TRUE,
                                                                       headerFormat = '<span style="font-size:13px">{series.name}</span><br/>',
@@ -5415,7 +5425,9 @@ server <-
                                          ) %>%
                                          hc_exporting(enabled = TRUE, formAttributes = list(target = "_blank")) %>%
                                          hc_legend( enabled=FALSE ) %>% 
-                                         hc_mapNavigation(enabled = TRUE) %>%     hc_colorAxis(minColor = "#cceeff", maxColor = "#ff0000") 
+                                         hc_mapNavigation(enabled = TRUE) %>%
+                                         hc_colorAxis(stops = colorAxis_imports)
+                                         #hc_colorAxis(minColor = "#cceeff", maxColor = "#ff0000") 
                                    })
                                 
                                 ## exporter map
@@ -5423,7 +5435,7 @@ server <-
                                    renderHighchart({
                                       if(  is.null(rv_self_define_ex$tmp_global_by_country_raw)  )
                                          return(NULL)
-                                      hcmap( data = rv_self_define_ex$tmp_un_comtrade_exporter_map ,
+                                      hcmap_pacific( data = rv_self_define_ex$tmp_un_comtrade_exporter_map ,
                                              value = 'Value',
                                              joinBy = c('iso-a2','ISO2'), 
                                              name= paste0( "Export value"),
@@ -5440,7 +5452,8 @@ server <-
                                                        color  = hex_to_rgba("#97D700", 0.9),
                                                        minSize = 0,
                                                        name= paste0( "Export value"),
-                                                       maxSize = 30,
+                                                       maxSize = 50,
+                                                       marker = marker_exports,
                                                        tooltip = list(table = TRUE,
                                                                       sort = TRUE,
                                                                       headerFormat = '<span style="font-size:13px">{series.name}</span><br/>',
@@ -5448,7 +5461,9 @@ server <-
                                          ) %>%
                                          hc_exporting(enabled = TRUE, formAttributes = list(target = "_blank")) %>%
                                          hc_legend( enabled=FALSE ) %>% 
-                                         hc_mapNavigation(enabled = TRUE) %>%     hc_colorAxis(minColor = "#cceeff", maxColor = "#ff0000") 
+                                         hc_mapNavigation(enabled = TRUE) %>% 
+                                         hc_colorAxis(stops = colorAxis_exports)
+                                         #hc_colorAxis(minColor = "#cceeff", maxColor = "#ff0000") 
                                    })
                                 
                                 ## !!!!! try UI insert: map of importer / exporters ----------- 
@@ -6241,7 +6256,7 @@ server <-
                           
                           output$MapIMMarket <- 
                              renderHighchart({
-                                hcmap( data = tmp_dtf_market_im_map() ,
+                                hcmap_pacific( data = tmp_dtf_market_im_map() ,
                                        value = 'Value',
                                        joinBy = c('iso-a2','ISO2'), 
                                        name="Imports value",
@@ -6258,7 +6273,8 @@ server <-
                                                  color  = hex_to_rgba("#f1c40f", 0.9),
                                                  minSize = 0,
                                                  name="Imports value",
-                                                 maxSize = 30,
+                                                 maxSize = 50,
+                                                 marker = marker_imports,
                                                  tooltip = list(table = TRUE,
                                                                 sort = TRUE,
                                                                 headerFormat = '<span style="font-size:13px">{series.name}</span><br/>',
@@ -6266,7 +6282,9 @@ server <-
                                    ) %>%
                                    hc_exporting(enabled = TRUE, formAttributes = list(target = "_blank")) %>%
                                    hc_legend( enabled=FALSE ) %>% 
-                                   hc_mapNavigation(enabled = TRUE) %>%     hc_colorAxis(minColor = "#cceeff", maxColor = "#ff0000") 
+                                   hc_mapNavigation(enabled = TRUE) %>%
+                                   hc_colorAxis(stops = colorAxis_imports)
+                                   #hc_colorAxis(minColor = "#cceeff", maxColor = "#ff0000") 
                              })
 
                           ## !!!!! try UI insert ----------- 
@@ -6986,7 +7004,7 @@ server <-
                                 ## plot map
                                 output$MapIMMarket <- 
                                    renderHighchart({
-                                      hcmap( data = tmp_dtf_market_im_map() ,
+                                      hcmap_pacific( data = tmp_dtf_market_im_map() ,
                                              value = 'Value',
                                              joinBy = c('iso-a2','ISO2'), 
                                              name="Imports value",
@@ -7003,7 +7021,8 @@ server <-
                                                        color  = hex_to_rgba("#f1c40f", 0.9),
                                                        minSize = 0,
                                                        name="Imports value",
-                                                       maxSize = 30,
+                                                       maxSize = 50,
+                                                       marker = marker_imports,
                                                        tooltip = list(table = TRUE,
                                                                       sort = TRUE,
                                                                       headerFormat = '<span style="font-size:13px">{series.name}</span><br/>',
@@ -7011,7 +7030,9 @@ server <-
                                          ) %>%
                                          hc_exporting(enabled = TRUE, formAttributes = list(target = "_blank")) %>%
                                          hc_legend( enabled=FALSE ) %>% 
-                                         hc_mapNavigation(enabled = TRUE) %>%     hc_colorAxis(minColor = "#cceeff", maxColor = "#ff0000") 
+                                         hc_mapNavigation(enabled = TRUE) %>% 
+                                         hc_colorAxis(stops = colorAxis_imports)
+                                         #hc_colorAxis(minColor = "#cceeff", maxColor = "#ff0000") 
                                    })
                                 
                                 ## !!!!! try UI insert ----------- 
@@ -10379,7 +10400,7 @@ server <-
          renderHighchart({
             if( is.null(input$HSCodeTable_rows_selected) | input$select_comodity_for_market_analysis == "")
                return(NULL)
-            hcmap( data = rv_intelHS$tmp_dtf_market_map ,
+            hcmap_pacific( data = rv_intelHS$tmp_dtf_market_map ,
                    value = 'Value',
                    joinBy = c('iso-a2','ISO2'), 
                    name= paste0( rv_intelHS$ie, " value"),
@@ -10396,7 +10417,8 @@ server <-
                              color  = hex_to_rgba("#f1c40f", 0.9),
                              minSize = 0,
                              name= paste0( rv_intelHS$ie," value"),
-                             maxSize = 30,
+                             maxSize = 50,
+                             marker = marker_exports,
                              tooltip = list(table = TRUE,
                                             sort = TRUE,
                                             headerFormat = '<span style="font-size:13px">{series.name}</span><br/>',
@@ -10404,7 +10426,9 @@ server <-
                ) %>%
                hc_exporting(enabled = TRUE, formAttributes = list(target = "_blank")) %>%
                hc_legend( enabled=FALSE ) %>% 
-               hc_mapNavigation(enabled = TRUE) %>%     hc_colorAxis(minColor = "#cceeff", maxColor = "#ff0000") 
+               hc_mapNavigation(enabled = TRUE) %>% 
+               hc_colorAxis(stops = colorAxis_exports)
+               #hc_colorAxis(minColor = "#cceeff", maxColor = "#ff0000") 
          })
       
       ## !!!!! try UI insert: map of importer / exporters ----------- 
@@ -10817,7 +10841,7 @@ server <-
          renderHighchart({
             if( is.null(input$HSCodeTable_rows_selected) | is.null(rv_intelHS$tmp_global_by_country_raw) | input$rbtn_intel_by_hs == 'Imports' | input$select_comodity_for_market_analysis == "")
                return(NULL)
-            hcmap( data = rv_intelHS$tmp_un_comtrade_importer_map ,
+            hcmap_pacific( data = rv_intelHS$tmp_un_comtrade_importer_map ,
                    value = 'Value',
                    joinBy = c('iso-a2','ISO2'), 
                    name= paste0( "Import value"),
@@ -10834,7 +10858,8 @@ server <-
                              color  = hex_to_rgba("#DF1995", 0.9),
                              minSize = 0,
                              name= paste0( "Import value"),
-                             maxSize = 30,
+                             maxSize = 50,
+                             marker = marker_imports,
                              tooltip = list(table = TRUE,
                                             sort = TRUE,
                                             headerFormat = '<span style="font-size:13px">{series.name}</span><br/>',
@@ -10842,7 +10867,9 @@ server <-
                ) %>%
                hc_exporting(enabled = TRUE, formAttributes = list(target = "_blank")) %>%
                hc_legend( enabled=FALSE ) %>% 
-               hc_mapNavigation(enabled = TRUE) %>%     hc_colorAxis(minColor = "#cceeff", maxColor = "#ff0000") 
+               hc_mapNavigation(enabled = TRUE) %>% 
+               hc_colorAxis(stops = colorAxis_imports)
+               #hc_colorAxis(minColor = "#cceeff", maxColor = "#ff0000") 
          })
       
       ## exporter map
@@ -10850,7 +10877,7 @@ server <-
          renderHighchart({
             if( is.null(input$HSCodeTable_rows_selected) | is.null(rv_intelHS$tmp_global_by_country_raw) | input$rbtn_intel_by_hs == 'Imports'| input$select_comodity_for_market_analysis == "" )
                return(NULL)
-            hcmap( data = rv_intelHS$tmp_un_comtrade_exporter_map ,
+            hcmap_pacific( data = rv_intelHS$tmp_un_comtrade_exporter_map ,
                    value = 'Value',
                    joinBy = c('iso-a2','ISO2'), 
                    name= paste0( "Export value"),
@@ -10867,7 +10894,8 @@ server <-
                              color  = hex_to_rgba("#97D700", 0.9),
                              minSize = 0,
                              name= paste0( "Export value"),
-                             maxSize = 30,
+                             maxSize = 50,
+                             marker = marker_exports,
                              tooltip = list(table = TRUE,
                                             sort = TRUE,
                                             headerFormat = '<span style="font-size:13px">{series.name}</span><br/>',
@@ -10875,7 +10903,9 @@ server <-
                ) %>%
                hc_exporting(enabled = TRUE, formAttributes = list(target = "_blank")) %>%
                hc_legend( enabled=FALSE ) %>% 
-               hc_mapNavigation(enabled = TRUE) %>%     hc_colorAxis(minColor = "#cceeff", maxColor = "#ff0000") 
+               hc_mapNavigation(enabled = TRUE) %>%
+               hc_colorAxis(stops = colorAxis_exports)
+               #hc_colorAxis(minColor = "#cceeff", maxColor = "#ff0000") 
          })
       
       ## !!!!! try UI insert: map of importer / exporters ----------- 
