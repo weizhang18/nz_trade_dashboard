@@ -2318,6 +2318,115 @@ dropdownMenuCustom <-     function (..., type = c("messages", "notifications", "
 
 
 ##########
+# hcmap_pacific <- function(
+#       data = NULL,
+#       value = NULL,
+#       joinBy = NULL,
+#       longitude = 160,
+#       ...
+# ) {
+#    load('data/worldgeojson_pacific.rda')
+#    hc <- highcharter::highchart(type = "map")
+#    
+#    # Create the base map
+#    if (is.null(data)) {
+#       
+#       hc <- hc %>%
+#          highcharter::hc_add_series(
+#             mapData = worldgeojson_pacific,
+#             ...
+#          )
+#       
+#    } else {
+#       
+#       hc <- hc %>%
+#          highcharter::hc_add_series_map(
+#             map = worldgeojson_pacific,
+#             df = data,
+#             value = value,
+#             joinBy = joinBy,
+#             ...
+#          )
+#       
+#    }
+#    
+#    # Set Pacific-centred projection
+#    hc$x$hc_opts$mapView <- list(
+#       projection = list(
+#          name = "EqualEarth",
+#          rotation = c(-longitude, 0, 0)
+#       )
+#    )
+#    
+#    original_hook <- hc$preRenderHook
+#    
+#    hc$preRenderHook <- function(widget) {
+#       
+#       if (is.function(original_hook)) {
+#          widget <- original_hook(widget)
+#       }
+#       
+#       widget$x$hc_opts$series <- lapply(
+#          widget$x$hc_opts$series,
+#          function(series) {
+#             
+#             if (!identical(series$type, "mappoint")) {
+#                return(series)
+#             }
+#             
+#             if (is.data.frame(series$data)) {
+#                series$data <- highcharter::list_parse(series$data)
+#             }
+#             
+#             series$data <- lapply(series$data, function(point) {
+#                
+#                if (!is.list(point)) return(point)
+#                
+#                lon <- point$lon
+#                lat <- point$lat
+#                
+#                if (is.null(point$geometry) &&
+#                    is.numeric(lon) &&
+#                    is.numeric(lat) &&
+#                    length(lon) == 1L &&
+#                    length(lat) == 1L &&
+#                    is.finite(lon) &&
+#                    is.finite(lat)) {
+#                   
+#                   point$geometry <- list(
+#                      type = "Point",
+#                      coordinates = c(lon, lat)
+#                   )
+#                   
+#                   # Remove legacy coordinate properties
+#                   point$lon <- NULL
+#                   point$lat <- NULL
+#                }
+#                
+#                point
+#             })
+#             
+#             # Ensure markers are enabled
+#             if (is.null(series$marker$enabled)) {
+#                series$marker$enabled <- TRUE
+#             }
+#             
+#             # Prevent the map colour axis affecting markers
+#             series$colorAxis <- FALSE
+#             
+#             series
+#          }
+#       )
+#       
+#       widget
+#    }
+#    
+#    hc %>% highcharter::hc_credits(enabled = TRUE)
+#    
+# }
+
+
+
 hcmap_pacific <- function(
       data = NULL,
       value = NULL,
@@ -2334,6 +2443,7 @@ hcmap_pacific <- function(
       hc <- hc %>%
          highcharter::hc_add_series(
             mapData = worldgeojson_pacific,
+            type = "map",
             ...
          )
       
@@ -2358,6 +2468,7 @@ hcmap_pacific <- function(
       )
    )
    
+   # Preserve existing pre-render hook
    original_hook <- hc$preRenderHook
    
    hc$preRenderHook <- function(widget) {
@@ -2370,49 +2481,73 @@ hcmap_pacific <- function(
          widget$x$hc_opts$series,
          function(series) {
             
-            if (!identical(series$type, "mappoint")) {
+            # Support both mappoint and mapbubble
+            if (!isTRUE(series$type %in%
+                        c("mappoint", "mapbubble"))) {
                return(series)
             }
             
+            # Convert data frame into a list
             if (is.data.frame(series$data)) {
                series$data <- highcharter::list_parse(series$data)
             }
             
-            series$data <- lapply(series$data, function(point) {
+            # Convert lon/lat into Point geometry
+            if (is.list(series$data)) {
                
-               if (!is.list(point)) return(point)
+               series$data <- lapply(
+                  series$data,
+                  function(point) {
+                     
+                     if (!is.list(point)) return(point)
+                     
+                     lon <- point[["lon"]]
+                     lat <- point[["lat"]]
+                     
+                     if (is.null(point$geometry) &&
+                         is.numeric(lon) &&
+                         is.numeric(lat) &&
+                         length(lon) == 1L &&
+                         length(lat) == 1L &&
+                         is.finite(lon) &&
+                         is.finite(lat)) {
+                        
+                        point$geometry <- list(
+                           type = "Point",
+                           coordinates = c(lon, lat)
+                        )
+                        
+                     }
+                     
+                     # Remove legacy coordinates from Point geometry
+                     if (is.list(point$geometry) &&
+                         identical(point$geometry$type, "Point")) {
+                        
+                        point$lon <- NULL
+                        point$lat <- NULL
+                        
+                     }
+                     
+                     point
+                  }
+               )
                
-               lon <- point$lon
-               lat <- point$lat
-               
-               if (is.null(point$geometry) &&
-                   is.numeric(lon) &&
-                   is.numeric(lat) &&
-                   length(lon) == 1L &&
-                   length(lat) == 1L &&
-                   is.finite(lon) &&
-                   is.finite(lat)) {
-                  
-                  point$geometry <- list(
-                     type = "Point",
-                     coordinates = c(lon, lat)
-                  )
-                  
-                  # Remove legacy coordinate properties
-                  point$lon <- NULL
-                  point$lat <- NULL
-               }
-               
-               point
-            })
-            
-            # Ensure markers are enabled
-            if (is.null(series$marker$enabled)) {
-               series$marker$enabled <- TRUE
             }
             
-            # Prevent the map colour axis affecting markers
-            series$colorAxis <- FALSE
+            # Apply mappoint-specific settings
+            if (identical(series$type, "mappoint")) {
+               
+               if (is.null(series$marker$enabled)) {
+                  series$marker$enabled <- TRUE
+               }
+               
+               series$colorAxis <- FALSE
+               
+            }
+            
+            # Leave mapbubble-specific settings unchanged
+            # Including z, minSize, maxSize, colorAxis,
+            # sizeBy, zMin and zMax
             
             series
          }
@@ -2425,3 +2560,37 @@ hcmap_pacific <- function(
    
 }
 
+
+# Colour palette for exports
+colorAxis_exports <- list(
+   list(0.00, "#6BAED6"),
+   list(0.25, "#4292C6"),
+   list(0.50, "#2171B5"),
+   list(0.75, "#08519C"),
+   list(1.00, "#08306B")
+)
+
+# Colour palette for imports
+colorAxis_imports <- list(
+   list(0.00, "#74C476"),
+   list(0.25, "#41AB5D"),
+   list(0.50, "#238B45"),
+   list(0.75, "#006D2C"),
+   list(1.00, "#00441B")
+)
+
+# Marker settings for exports
+marker_exports <- list(
+   enabled = TRUE,
+   fillOpacity = 0.85,
+   lineColor = "#2F65A7",
+   lineWidth = 0.5
+)
+
+# Marker settings for imports
+marker_imports <- list(
+   enabled = TRUE,
+   fillOpacity = 0.85,
+   lineColor = "#238B45",
+   lineWidth = 0.5
+)

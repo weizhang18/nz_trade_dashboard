@@ -2364,7 +2364,7 @@ server <-
                                 if( input$select_comodity_ex_for_market_analysis == "" ) 
                                    return(NULL)
                                 
-                                hcmap( data = tmp_dtf_market_ex_map() ,
+                                hcmap_pacific( data = tmp_dtf_market_ex_map() ,
                                        value = 'Value',
                                        joinBy = c('iso-a2','ISO2'), 
                                        name="Exports value",
@@ -2381,7 +2381,8 @@ server <-
                                                  color  = hex_to_rgba("#f1c40f", 0.9),
                                                  minSize = 0,
                                                  name="Exports value",
-                                                 maxSize = 30,
+                                                 maxSize = 50,
+                                                 marker = marker_exports,
                                                  tooltip = list(table = TRUE,
                                                                  sort = TRUE,
                                                                  headerFormat = '<span style="font-size:13px">{series.name}</span><br/>',
@@ -2389,7 +2390,9 @@ server <-
                                    ) %>%
                                 hc_exporting(enabled = TRUE, formAttributes = list(target = "_blank")) %>%
                                 hc_legend( enabled=FALSE ) %>% 
-                                hc_mapNavigation(enabled = TRUE) %>%  hc_colorAxis(minColor = "#cceeff", maxColor = "#ff0000") 
+                                hc_mapNavigation(enabled = TRUE) %>% 
+                                hc_colorAxis(stops = colorAxis_exports)
+                                #hc_colorAxis(minColor = "#2F65A7", maxColor = "#ff0000") #"#cceeff"  "#ff0000" "#5B9BD5"
                              })
                           
                           ## !!!!! try UI insert ----------- 
