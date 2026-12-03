@@ -2314,3 +2314,64 @@ dropdownMenuCustom <-     function (..., type = c("messages", "notifications", "
       )
    )
 }
+
+
+hcmap_pacific <- function(
+      data = NULL,
+      value = NULL,
+      joinBy = NULL,
+      longitude = 160,
+      ...
+) {
+   load('data/worldgeojson_pacific.rda')
+   hc <- highchart(type = "map")
+   
+   if (is.null(data)) {
+      
+      hc <- hc %>%
+         hc_add_series(
+            mapData = worldgeojson_pacific,
+            ...
+         )
+      
+   } else {
+      
+      hc <- hc %>%
+         hc_add_series_map(
+            map = worldgeojson_pacific,
+            df = data,
+            value = value,
+            joinBy = joinBy,
+            ...
+         )
+      
+   }
+   
+   hc$x$hc_opts$mapView <- list(
+      projection = list(
+         name = "EqualEarth",
+         rotation = c(-longitude, 0, 0)
+      )
+   )
+   
+   hc %>% hc_credits(enabled = TRUE)
+}
+
+##
+df_to_mappoint <- function(df) {
+   
+   purrr::pmap(
+      df %>% dplyr::select(name, lon, lat),
+      function(name, lon, lat) {
+         list(
+            name = name,
+            geometry = list(
+               type = "Point",
+               coordinates = c(lon, lat)
+            )
+         )
+      }
+   )
+   
+}
+

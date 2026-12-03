@@ -5,7 +5,7 @@
 # No external map downloads are needed. Requires highcharter and sf.
 
 output_file <- "worldgeojson_pacific.rds"
-central_longitude <- 180
+central_longitude <- 150
 projection_name <- "Miller"
 show_preview <- interactive()
 
@@ -160,7 +160,7 @@ message("Saved: ", normalizePath(output_file, winslash = "/"))
 message("Country/territory features retained: ", length(worldgeojson_pacific$features))
 
 # Compatibility helper: no hc_mapView() function required in highcharter 0.9.5.
-hc_pacific_view <- function(hc, longitude = 180, projection = "Miller") {
+hc_pacific_view <- function(hc, longitude = 150, projection = "Miller") {
   hc$x$hc_opts$mapView <- utils::modifyList(
     if (is.null(hc$x$hc_opts$mapView)) list() else hc$x$hc_opts$mapView,
     list(projection = list(name = projection, rotation = c(-longitude, 0, 0)))
@@ -171,7 +171,7 @@ hc_pacific_view <- function(hc, longitude = 180, projection = "Miller") {
 # Example choropleth. Run this section to check the seam and country joins.
 # No additional map downloads or sf calls are needed when plotting the RDS.
 if (show_preview) {
-  sample_data <- data.frame(
+  sample_data <- df <-  data.frame(
     iso3 = c("NZL", "AUS", "CHN", "USA", "JPN", "GBR"),
     value = c(100, 80, 90, 70, 50, 40)
   )
@@ -187,3 +187,61 @@ if (show_preview) {
   hc <- highcharter::hc_title(hc, text = "Pacific-centred world map")
   print(hc)
 }
+
+
+
+
+
+hcmap_pacific <- function(
+      data = NULL,
+      value = NULL,
+      joinBy = NULL,
+      longitude = 160,
+      ...
+) {
+   
+   hc <- highchart(type = "map")
+   
+   if (is.null(data)) {
+      
+      hc <- hc %>%
+         hc_add_series(
+            mapData = worldgeojson_pacific,
+            ...
+         )
+      
+   } else {
+      
+      hc <- hc %>%
+         hc_add_series_map(
+            map = worldgeojson_pacific,
+            df = data,
+            value = value,
+            joinBy = joinBy,
+            ...
+         )
+      
+   }
+   
+   hc$x$hc_opts$mapView <- list(
+      projection = list(
+         name = "EqualEarth",
+         rotation = c(-longitude, 0, 0)
+      )
+   )
+   
+   hc %>% hc_credits(enabled = TRUE)
+}
+
+
+hcmap_pacific(
+   data = df,
+   value = "value",
+   joinBy = c( "iso3"),
+   name = "Exports",
+   borderWidth = 0.5,
+   nullColor = "#EEEEEE"
+) %>%
+   hc_mapNavigation(enabled = TRUE) %>%
+   hc_colorAxis(stops = color_stops()) %>%
+   hc_tooltip(valuePrefix = "$")

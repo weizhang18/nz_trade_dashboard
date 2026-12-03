@@ -91,6 +91,9 @@ file.copy(from = list.files(output_folder_shiny, "*.rda", full.names = T),
           to = "shiny/data", 
           overwrite = T)
 
+##
+#source("R/prepare_pacific_world_map_final.R")
+
 ###########################################################################
 ## remove unused objects
 rm(list=setdiff(ls(), keepers))

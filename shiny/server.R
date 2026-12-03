@@ -7578,10 +7578,10 @@ server <-
                          output$MapSelectedCountry <-
                             renderHighchart({
                                base_selected_country_map <-
-                                  hcmap( data = dtf_select_country_map ,#%>% mutate( Selected = 1 ),
+                                  hcmap_pacific( data = dtf_select_country_map ,#%>% mutate( Selected = 1 ),
                                          #value = 'Selected',
                                          value = 'z',
-                                         joinBy = c('iso-a2','ISO2'),
+                                         joinBy = c('iso2','ISO2'), #'iso-a2'
                                          name="Selected market",
                                          borderWidth = 1,
                                          borderColor = "#fafafa",
@@ -7591,8 +7591,10 @@ server <-
                                          #                 headerFormat = '',
                                          #                 pointFormat = '{point.name}' ),
                                          # dataLabels = list(enabled=F)
-                                  )%>%
-                                  hc_add_series( data = dtf_select_country_map %>% dplyr::select(-name),
+                                  ) %>%
+                                  hc_add_series( #data = dtf_select_country_map %>% 
+                                                 #   dplyr::select(-name) %>% ,
+                                                 data = df_to_mappoint(dtf_select_country_map) ,
                                                  type = "mappoint",
                                                  color  = hex_to_rgba("#00ff00", 0.9),
                                                  marker = list( radius = 2 ),
@@ -7612,14 +7614,18 @@ server <-
                                   hc_legend( enabled=FALSE ) %>%
                                   hc_tooltip( enabled = F) %>%
                                   hc_exporting(enabled = TRUE, formAttributes = list(target = "_blank")) %>%
-                                  hc_mapNavigation(enabled = TRUE) 
+                                  hc_mapNavigation(enabled = TRUE) %>%
+                                  hc_colorAxis(
+                                     minColor = "#5B9BD5",
+                                     maxColor = "#5B9BD5"
+                                  )
 
                                if( length(input$CountryTable_rows_selected)==0 ){
                                   base_selected_country_map
                                }else{
                                   update_selected_country_map <-
                                      base_selected_country_map %>%
-                                     hc_add_series( data = dtf_select_country_map[input$CountryTable_rows_selected,],
+                                     hc_add_series( data = df_to_mappoint( dtf_select_country_map[input$CountryTable_rows_selected,] ) ,
                                                     type = "mappoint",
                                                     dataLabels = list(enabled=T,
                                                                       format="{point.name}",
