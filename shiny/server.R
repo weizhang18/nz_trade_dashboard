@@ -7592,9 +7592,8 @@ server <-
                                          #                 pointFormat = '{point.name}' ),
                                          # dataLabels = list(enabled=F)
                                   ) %>%
-                                  hc_add_series( #data = dtf_select_country_map %>% 
-                                                 #   dplyr::select(-name) %>% ,
-                                                 data = df_to_mappoint(dtf_select_country_map) ,
+                                  hc_add_series( data = dtf_select_country_map %>% 
+                                                    dplyr::select(-name) ,
                                                  type = "mappoint",
                                                  color  = hex_to_rgba("#00ff00", 0.9),
                                                  marker = list( radius = 2 ),
@@ -7625,7 +7624,7 @@ server <-
                                }else{
                                   update_selected_country_map <-
                                      base_selected_country_map %>%
-                                     hc_add_series( data = df_to_mappoint( dtf_select_country_map[input$CountryTable_rows_selected,] ) ,
+                                     hc_add_series( data = dtf_select_country_map[input$CountryTable_rows_selected,]  ,
                                                     type = "mappoint",
                                                     dataLabels = list(enabled=T,
                                                                       format="{point.name}",
